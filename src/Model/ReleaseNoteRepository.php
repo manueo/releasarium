@@ -26,6 +26,7 @@ final readonly class ReleaseNoteRepository
             ],
             'orderby' => 'date',
             'order' => 'ASC',
+            'post_status' => 'publish',
             // No limit: a month has at most a few dozen notes, and a silently missing note in the monthly post would go unnoticed.
             'numberposts' => -1,
         ]);

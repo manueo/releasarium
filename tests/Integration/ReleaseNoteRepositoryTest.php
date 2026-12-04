@@ -75,12 +75,25 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
         $this->assertCount($count, $notes);
     }
 
+    /**
+     * @dataProvider notesThatAreNotPublished
+     */
+    public function test_ignores_notes_that_are_not_published($status): void
+    {
+        $id = $this->createPost('2025-11-05 10:00:00');
 
-    private function createPost(string $date): int
+        $this->createPost('2025-11-05 10:00:00', $status);
+
+        $notes = $this->notes->publishedIn($this->november);
+
+        $this->assertSame([$id], array_column($notes, 'id'));
+    }
+
+    private function createPost(string $date, string $post_status = 'publish'): int
     {
         return self::factory()->post->create([
             'post_type' => ReleaseNotePostType::NAME,
-            'post_status' => 'publish',
+            'post_status' => $post_status,
             'post_title' => 'mano 0.2.0',
             'post_content' => 'Adds the api command.',
             'post_date' => $date,
@@ -107,6 +120,19 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
         return [
             'month november start' => ['2025-11-01 00:00:00'],
             'month november end' => ['2025-11-30 23:59:59'],
+        ];
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function notesThatAreNotPublished(): array
+    {
+        return [
+            'pending note' => ['pending'],
+            'draft note' => ['draft'],
+            'private note' => ['private'],
+            'deleted note' => ['trash'],
         ];
     }
 }
