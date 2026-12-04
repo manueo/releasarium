@@ -1,0 +1,7 @@
+{
+  "name": "manueo/releasarium",
+  "description": "Publishes release notes from your projects via API as monthly blog posts.",
+  "type": "wordpress-plugin",
+  "license": "MIT",
+  "require": { "php": ">=8.3" }
+}
