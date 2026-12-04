@@ -30,4 +30,13 @@ final readonly class Month
 
         return new self($start);
     }
+
+    public function monthNumber(): int
+    {
+        return (int) $this->start->format('m');
+    }
+    public function year(): int
+    {
+        return (int) $this->start->format('Y');
+    }
 }
