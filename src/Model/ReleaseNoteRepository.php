@@ -26,6 +26,8 @@ final readonly class ReleaseNoteRepository
             ],
             'orderby' => 'date',
             'order' => 'ASC',
+            // No limit: a month has at most a few dozen notes, and a silently missing note in the monthly post would go unnoticed.
+            'numberposts' => -1,
         ]);
 
         return array_map($this->toReleaseNote(...), $posts);

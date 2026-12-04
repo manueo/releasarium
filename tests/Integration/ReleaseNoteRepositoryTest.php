@@ -53,7 +53,7 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
         $this->assertSame([$id], array_column($notes, 'id'));
     }
 
-    public function test_load_oldest_note_first(): void
+    public function test_return_oldest_note_first(): void
     {
         $secondNote = $this->createPost('2025-11-05 10:00:00');
         $firstNote = $this->createPost('2025-11-01 00:00:00');
@@ -64,9 +64,21 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
         $this->assertSame([$firstNote, $secondNote, $lastNote], array_column($notes, 'id'));
     }
 
+    public function test_return_all_notes(): void
+    {
+        $count = 10;
+        for ($i = 0; $i < $count; $i++) {
+            $this->createPost('2025-11-01 00:01:00');
+        }
+
+        $notes = $this->notes->publishedIn($this->november);
+        $this->assertCount($count, $notes);
+    }
+
+
     private function createPost(string $date): int
     {
-        return $this->factory()->post->create([
+        return self::factory()->post->create([
             'post_type' => ReleaseNotePostType::NAME,
             'post_status' => 'publish',
             'post_title' => 'mano 0.2.0',
