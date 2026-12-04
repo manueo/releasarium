@@ -16,7 +16,6 @@ final readonly class ReleaseNoteRepository
      */
     public function publishedIn(Month $month): array
     {
-
         $posts = get_posts([
             'post_type' => ReleaseNotePostType::NAME,
             'date_query' => [
@@ -25,6 +24,8 @@ final readonly class ReleaseNoteRepository
                     'year' => $month->year(),
                 ],
             ],
+            'orderby' => 'date',
+            'order' => 'ASC',
         ]);
 
         return array_map($this->toReleaseNote(...), $posts);

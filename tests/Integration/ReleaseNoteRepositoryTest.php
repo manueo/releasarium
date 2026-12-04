@@ -53,6 +53,17 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
         $this->assertSame([$id], array_column($notes, 'id'));
     }
 
+    public function test_load_oldest_note_first(): void
+    {
+        $secondNote = $this->createPost('2025-11-05 10:00:00');
+        $firstNote = $this->createPost('2025-11-01 00:00:00');
+        $lastNote = $this->createPost('2025-11-30 23:59:59');
+
+        $notes = $this->notes->publishedIn($this->november);
+
+        $this->assertSame([$firstNote, $secondNote, $lastNote], array_column($notes, 'id'));
+    }
+
     private function createPost(string $date): int
     {
         return $this->factory()->post->create([
