@@ -12,10 +12,21 @@ use WP_UnitTestCase;
 
 final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
 {
+    private ReleaseNoteRepository $notes;
+    private Month $november;
+
+    public function set_up(): void
+    {
+        parent::set_up();
+
+        $this->notes = new ReleaseNoteRepository();
+        $this->november = Month::fromString('2025-11', wp_timezone());
+    }
+
     public function test_finds_a_published_note_of_the_month(): void
     {
         $id = $this->createPost('2025-11-05 10:00:00');
-        $notes = (new ReleaseNoteRepository())->publishedIn(Month::fromString('2025-11', wp_timezone()));
+        $notes = $this->notes->publishedIn($this->november);
 
         $this->assertEquals([new ReleaseNote($id, 'mano 0.2.0', 'Adds the api command.')], $notes);
     }
@@ -23,23 +34,23 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
     /**
      * @dataProvider datesOutsideNovember
      */
-    public function test_ignores_notes_of_another_month($date): void
+    public function test_ignores_notes_of_another_month(string $date): void
     {
         $this->createPost($date);
+        $notes = $this->notes->publishedIn($this->november);
 
-        $notes = (new ReleaseNoteRepository())->publishedIn(Month::fromString('2025-11', wp_timezone()));
-        $this->assertEquals([], $notes);
+        $this->assertSame([], $notes);
     }
 
     /**
      * @dataProvider datesInsideNovember
      */
-    public function test_finds_notes_on_the_edges_of_the_month($date): void
+    public function test_finds_notes_on_the_edges_of_the_month(string $date): void
     {
         $id = $this->createPost($date);
+        $notes = $this->notes->publishedIn($this->november);
 
-        $notes = (new ReleaseNoteRepository())->publishedIn(Month::fromString('2025-11', wp_timezone()));
-        $this->assertEquals([$id], wp_list_pluck($notes, 'id'));
+        $this->assertSame([$id], array_column($notes, 'id'));
     }
 
     private function createPost(string $date): int
