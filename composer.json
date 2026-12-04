@@ -3,10 +3,28 @@
   "description": "Publishes release notes from your projects via API as monthly blog posts.",
   "type": "wordpress-plugin",
   "license": "MIT",
-  "require": { "php": ">=8.3" },
+  "require": {
+    "php": ">=8.3"
+  },
   "require-dev": {
     "phpunit/phpunit": "^9.6",
-    "yoast/phpunit-polyfills": "^4.0",
-    "wp-phpunit/wp-phpunit": "~7.1.0"
+    "wp-phpunit/wp-phpunit": "~7.1.0",
+    "yoast/phpunit-polyfills": "^4.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Manueo\\Releasarium\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Manueo\\Releasarium\\Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "sort-packages": true
+  },
+  "scripts": {
+    "test": "phpunit"
   }
 }

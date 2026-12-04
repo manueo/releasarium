@@ -1,25 +1,24 @@
 <?php
 /**
- * Plugin Name: Releasarium
- * Description: Release notes via API als monatliche Blogposts.
- * Version:     0.1.0
+ * Plugin Name:  Releasarium
+ * Description:  Publishes release notes from your projects via API as monthly blog posts.
+ * Version:      0.1.0
  * Requires PHP: 8.3
- * Author:      manueo
- * License:     MIT
- * Text Domain: releasarium
+ * Author:       manueo
+ * License:      MIT
+ * Text Domain:  releasarium
  */
+
+declare(strict_types=1);
+
+namespace Manueo\Releasarium;
+
 defined('ABSPATH') || exit;
 
-add_action('init', function (): void {
-    register_post_type('releasarium_note', [
-        'labels' => [
-            'name'          => __('Release Notes', 'releasarium'),
-            'singular_name' => __('Release Note', 'releasarium'),
-        ],
-        'public'       => false,
-        'show_ui'      => true,
-        'show_in_rest' => true,
-        'menu_icon'    => 'dashicons-megaphone',
-        'supports'     => ['title', 'editor'],
-    ]);
-});
+// In a Composer project like Bedrock, the root autoloader already knows this
+// plugin. Standalone installs bring their own vendor/ folder.
+if (!class_exists(Plugin::class) && is_readable(__DIR__ . '/vendor/autoload.php')) {
+    require __DIR__ . '/vendor/autoload.php';
+}
+
+(new Plugin())->register();
