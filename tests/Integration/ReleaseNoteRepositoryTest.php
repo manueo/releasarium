@@ -14,7 +14,7 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
 {
     public function test_finds_a_published_note_of_the_month(): void
     {
-        $id = self::createFactoryPost('2025-11-05 10:00:00');
+        $id = $this->createPost('2025-11-05 10:00:00');
         $notes = (new ReleaseNoteRepository())->publishedIn(Month::fromString('2025-11', wp_timezone()));
 
         $this->assertEquals([new ReleaseNote($id, 'mano 0.2.0', 'Adds the api command.')], $notes);
@@ -25,7 +25,7 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
      */
     public function test_ignores_notes_of_another_month($date): void
     {
-        self::createFactoryPost($date);
+        $this->createPost($date);
 
         $notes = (new ReleaseNoteRepository())->publishedIn(Month::fromString('2025-11', wp_timezone()));
         $this->assertEquals([], $notes);
@@ -34,17 +34,17 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
     /**
      * @dataProvider datesInsideNovember
      */
-    public function test_dates_inside_november($date): void
+    public function test_finds_notes_on_the_edges_of_the_month($date): void
     {
-        self::createFactoryPost($date);
+        $id = $this->createPost($date);
 
         $notes = (new ReleaseNoteRepository())->publishedIn(Month::fromString('2025-11', wp_timezone()));
-        $this->assertEquals(1, count($notes));
+        $this->assertEquals([$id], wp_list_pluck($notes, 'id'));
     }
 
-    public function createFactoryPost(string $date): int
+    private function createPost(string $date): int
     {
-        return self::factory()->post->create([
+        return $this->factory()->post->create([
             'post_type' => ReleaseNotePostType::NAME,
             'post_status' => 'publish',
             'post_title' => 'mano 0.2.0',

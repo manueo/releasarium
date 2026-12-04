@@ -19,14 +19,14 @@ final class MonthTest extends TestCase
         $this->assertSame('Europe/Vienna', $month->start->getTimezone()->getName());
     }
 
-    public function test_get_month_as_integer(): void
+    public function test_returns_the_month_number(): void
     {
         $month = Month::fromString('2025-11', new DateTimeZone('UTC'));
 
         $this->assertSame(11, $month->monthNumber());
     }
 
-    public function test_get_year_as_integer(): void
+    public function test_returns_the_year(): void
     {
         $month = Month::fromString('2025-11', new DateTimeZone('UTC'));
 
