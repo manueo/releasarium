@@ -61,6 +61,46 @@ final class MonthlyPostTemplateTest extends WP_UnitTestCase
         $this->assertStringNotContainsString('script', $output);
     }
 
+    public function test_wraps_all_notes_in_one_group_block(): void
+    {
+        $notes = [$this->note('mano 0.2.0'), $this->note('mano 0.3.0')];
+
+        $output = $this->view->render('monthly-post', ['notes' => $notes]);
+
+        $blocks = $this->blocksIn($output);
+        $this->assertCount(1, $blocks);
+        $this->assertSame('core/group', $blocks[0]['blockName']);
+        $this->assertCount(2, $blocks[0]['innerBlocks']);
+    }
+
+    public function test_marks_and_locks_the_group_block(): void
+    {
+        $output = $this->view->render('monthly-post', ['notes' => [$this->note('mano 0.2.0')]]);
+
+        // assertEquals, not assertSame: the order of the attributes doesn't matter to WordPress.
+        $this->assertEquals([
+            'metadata' => ['name' => 'Release notes'],
+            'className' => 'releasarium-notes',
+            'lock' => ['move' => true, 'remove' => true],
+            'templateLock' => 'all',
+        ], $this->blocksIn($output)[0]['attrs']);
+        // The editor expects the class on the element too, or it reports the block as invalid.
+        $this->assertStringContainsString('<div class="wp-block-group releasarium-notes">', $output);
+    }
+
+    /**
+     * The top-level blocks of the markup, without the whitespace between them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function blocksIn(string $markup): array
+    {
+        return array_values(array_filter(
+            parse_blocks($markup),
+            static fn (array $block): bool => $block['blockName'] !== null,
+        ));
+    }
+
     private function note(string $title, string $content = ''): ReleaseNote
     {
         return new ReleaseNote(
