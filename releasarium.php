@@ -3,6 +3,7 @@
  * Plugin Name:  Releasarium
  * Description:  Publishes release notes from your projects via API as monthly blog posts.
  * Version:      0.1.0
+ * Requires at least: 7.1
  * Requires PHP: 8.3
  * Author:       manueo
  * License:      MIT
@@ -15,10 +16,22 @@ namespace Manueo\Releasarium;
 
 defined('ABSPATH') || exit;
 
-// In a Composer project like Bedrock, the root autoloader already knows this
-// plugin. Standalone installs bring their own vendor/ folder.
-if (!class_exists(Plugin::class) && is_readable(__DIR__ . '/vendor/autoload.php')) {
-    require __DIR__ . '/vendor/autoload.php';
-}
+// Loads the plugin's classes from src/, following PSR-4. In a Composer project like
+// Bedrock, Composer's autoloader finds them first. Everywhere else, such as an install
+// from the release ZIP, this one does: the plugin has no dependencies, so the ZIP
+// needs no vendor/ folder.
+spl_autoload_register(static function (string $class): void {
+    $prefix = __NAMESPACE__ . '\\';
+
+    if (!str_starts_with($class, $prefix)) {
+        return;
+    }
+
+    $file = __DIR__ . '/src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+
+    if (is_file($file)) {
+        require $file;
+    }
+});
 
 (new Plugin(__FILE__))->register();
