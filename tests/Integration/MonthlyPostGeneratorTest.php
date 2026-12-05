@@ -30,21 +30,46 @@ final class MonthlyPostGeneratorTest extends WP_UnitTestCase
 
     public function test_returns_null_when_the_month_has_no_notes(): void
     {
-        $id = $this->generator->createDraft($this->november);
+        $id = $this->generator->publish($this->november);
 
         $this->assertNull($id);
     }
 
-    public function test_creates_a_draft_post_named_after_the_month(): void
+    public function test_publishes_a_post_named_after_the_month(): void
     {
         $this->createNote('2025-11-05 10:00:00');
 
-        $id = $this->generator->createDraft($this->november);
+        $id = $this->generator->publish($this->november);
 
         $post = get_post($id);
         $this->assertSame('post', $post->post_type);
-        $this->assertSame('draft', $post->post_status);
+        $this->assertSame('publish', $post->post_status);
         $this->assertSame('Releases November 2025', $post->post_title);
+    }
+
+    public function test_remembers_the_month_on_the_post(): void
+    {
+        $this->createNote('2025-11-05 10:00:00');
+
+        $id = $this->generator->publish($this->november);
+
+        $this->assertSame('2025-11', get_post_meta($id, '_releasarium_month', true));
+    }
+
+    public function test_skips_a_month_that_already_has_its_post(): void
+    {
+        $this->createNote('2025-11-05 10:00:00');
+        $this->generator->publish($this->november);
+
+        $id = $this->generator->publish($this->november);
+
+        $this->assertNull($id);
+        $this->assertCount(1, get_posts([
+            'post_type' => 'post',
+            'post_status' => 'any',
+            'meta_key' => '_releasarium_month',
+            'meta_value' => '2025-11',
+        ]));
     }
 
     public function test_puts_the_notes_of_the_month_into_the_post(): void
@@ -52,7 +77,7 @@ final class MonthlyPostGeneratorTest extends WP_UnitTestCase
         $this->createNote('2025-11-05 10:00:00', 'mano 0.2.0', '<!-- wp:paragraph --><p>Adds the api command.</p><!-- /wp:paragraph -->');
         $this->createNote('2025-11-20 10:00:00', 'mano 0.3.0', '<!-- wp:paragraph --><p>Adds the test command.</p><!-- /wp:paragraph -->');
 
-        $id = $this->generator->createDraft($this->november);
+        $id = $this->generator->publish($this->november);
 
         $content = get_post($id)->post_content;
         $this->assertStringContainsString('<h2 class="wp-block-heading">mano 0.2.0</h2>', $content);
@@ -69,7 +94,7 @@ final class MonthlyPostGeneratorTest extends WP_UnitTestCase
 
         $this->expectException(RuntimeException::class);
 
-        $this->generator->createDraft($this->november);
+        $this->generator->publish($this->november);
     }
 
     private function createNote(string $date, string $title = 'mano 0.2.0', string $content = ''): int

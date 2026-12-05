@@ -10,10 +10,13 @@ use Manueo\Releasarium\View\View;
 use RuntimeException;
 
 /**
- * Creates the draft of the monthly blog post from the release notes of a month.
+ * Publishes the monthly blog post from the release notes of a month.
  */
 final readonly class MonthlyPostGenerator
 {
+    /** Post meta that links a monthly post to its month, as YYYY-MM. */
+    public const string MONTH_META_KEY = '_releasarium_month';
+
     public function __construct(
         private ReleaseNoteRepository $notes,
         private View $view,
@@ -21,12 +24,19 @@ final readonly class MonthlyPostGenerator
     }
 
     /**
-     * @return int|null ID of the new draft, or null if the month has no published notes.
+     * Skips a month that already has its post, unless that post is in the trash.
+     *
+     * @return int|null ID of the new post, or null if nothing was published: the month
+     *                  already has its post, or it has no published notes.
      *
      * @throws RuntimeException If WordPress cannot save the post.
      */
-    public function createDraft(Month $month): ?int
+    public function publish(Month $month): ?int
     {
+        if ($this->hasPost($month)) {
+            return null;
+        }
+
         $notes = $this->notes->publishedIn($month);
 
         if ($notes === []) {
@@ -35,13 +45,14 @@ final readonly class MonthlyPostGenerator
 
         $id = wp_insert_post(wp_slash([
             'post_type' => 'post',
-            'post_status' => 'draft',
+            'post_status' => 'publish',
             'post_title' => sprintf(
                 /* translators: %s: month and year, e.g. "November 2025" */
                 __('Releases %s', 'releasarium'),
                 wp_date('F Y', $month->start->getTimestamp(), $month->start->getTimezone()),
             ),
             'post_content' => $this->view->render('monthly-post', ['notes' => $notes]),
+            'meta_input' => [self::MONTH_META_KEY => $month->toString()],
         ]), true);
 
         if (is_wp_error($id)) {
@@ -49,5 +60,18 @@ final readonly class MonthlyPostGenerator
         }
 
         return $id;
+    }
+
+    private function hasPost(Month $month): bool
+    {
+        return get_posts([
+            'post_type' => 'post',
+            // Every status but trash: a monthly post set back to draft still counts.
+            'post_status' => 'any',
+            'meta_key' => self::MONTH_META_KEY,
+            'meta_value' => $month->toString(),
+            'fields' => 'ids',
+            'numberposts' => 1,
+        ]) !== [];
     }
 }
