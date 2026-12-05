@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Manueo\Releasarium\Tests\Unit;
 
+use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use Manueo\Releasarium\Model\Month;
@@ -38,6 +39,24 @@ final class MonthTest extends TestCase
         $month = Month::fromString('2025-03', new DateTimeZone('UTC'));
 
         $this->assertSame('2025-03', $month->toString());
+    }
+
+    public function test_finds_the_month_a_date_lies_in(): void
+    {
+        $date = new DateTimeImmutable('2025-11-20 14:30:00', new DateTimeZone('Europe/Vienna'));
+
+        $month = Month::containing($date);
+
+        $this->assertSame('2025-11-01 00:00:00 Europe/Vienna', $month->start->format('Y-m-d H:i:s e'));
+    }
+
+    public function test_returns_the_previous_month_across_the_turn_of_the_year(): void
+    {
+        $month = Month::fromString('2026-01', new DateTimeZone('Europe/Vienna'));
+
+        $previous = $month->previous();
+
+        $this->assertSame('2025-12-01 00:00:00 Europe/Vienna', $previous->start->format('Y-m-d H:i:s e'));
     }
 
     /**

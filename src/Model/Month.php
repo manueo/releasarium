@@ -33,6 +33,20 @@ final readonly class Month
         return new self($start);
     }
 
+    /**
+     * The month the date lies in, in the date's timezone.
+     */
+    public static function containing(DateTimeImmutable $date): self
+    {
+        return self::fromString($date->format(self::FORMAT), $date->getTimezone());
+    }
+
+    public function previous(): self
+    {
+        // Safe because the start is always the 1st: from March 31st, "-1 month" would land on March 3rd.
+        return new self($this->start->modify('-1 month'));
+    }
+
     public function monthNumber(): int
     {
         return (int) $this->start->format('m');
