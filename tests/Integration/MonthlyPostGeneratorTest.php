@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Manueo\Releasarium\Tests\Integration;
 
+use Manueo\Releasarium\Model\IntroTemplate;
 use Manueo\Releasarium\Model\Month;
 use Manueo\Releasarium\Model\MonthlyPostRepository;
 use Manueo\Releasarium\Model\ReleaseNotePostType;
@@ -26,6 +27,7 @@ final class MonthlyPostGeneratorTest extends WP_UnitTestCase
             new ReleaseNoteRepository(),
             new MonthlyPostRepository(),
             new View(dirname(__DIR__, 2) . '/templates'),
+            new IntroTemplate('Here is what changed in {month}: {count} releases.'),
         );
         $this->november = Month::fromString('2025-11', wp_timezone());
     }
@@ -72,6 +74,19 @@ final class MonthlyPostGeneratorTest extends WP_UnitTestCase
             'meta_key' => '_releasarium_month',
             'meta_value' => '2025-11',
         ]));
+    }
+
+    public function test_puts_the_intro_above_the_list(): void
+    {
+        $this->createNote('2025-11-05 10:00:00', 'mano 0.2.0');
+        $this->createNote('2025-11-20 10:00:00', 'mano 0.3.0');
+
+        $id = $this->generator->publish($this->november);
+
+        $this->assertStringStartsWith(
+            '<!-- wp:paragraph --><p>Here is what changed in November 2025: 2 releases.</p><!-- /wp:paragraph -->',
+            get_post($id)->post_content,
+        );
     }
 
     public function test_regenerating_replaces_the_list_but_keeps_the_rest_of_the_post(): void

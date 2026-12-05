@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Manueo\Releasarium\Service;
 
+use Manueo\Releasarium\Model\IntroTemplate;
 use Manueo\Releasarium\Model\Month;
 use Manueo\Releasarium\Model\MonthlyPostRepository;
-use Manueo\Releasarium\Model\ReleaseNote;
 use Manueo\Releasarium\Model\ReleaseNoteRepository;
 use Manueo\Releasarium\View\View;
 use RuntimeException;
@@ -23,6 +23,7 @@ final readonly class MonthlyPostGenerator
         private ReleaseNoteRepository $notes,
         private MonthlyPostRepository $posts,
         private View $view,
+        private IntroTemplate $intro,
     ) {
     }
 
@@ -46,14 +47,17 @@ final readonly class MonthlyPostGenerator
             return null;
         }
 
+        $monthName = wp_date('F Y', $month->start->getTimestamp(), $month->start->getTimezone());
+        $intro = $this->render('monthly-post-intro', [
+            'intro' => $this->intro->render($monthName, count($notes)),
+        ]);
+
         return $this->posts->add(
             $month,
-            title: sprintf(
-                /* translators: %s: month and year, e.g. "November 2025" */
-                __('Releases %s', 'releasarium'),
-                wp_date('F Y', $month->start->getTimestamp(), $month->start->getTimezone()),
-            ),
-            content: $this->renderList($notes),
+            /* translators: %s: month and year, e.g. "November 2025" */
+            title: sprintf(__('Releases %s', 'releasarium'), $monthName),
+            // An empty line between blocks, as the block editor writes them.
+            content: $intro . "\n\n" . $this->render('monthly-post', ['notes' => $notes]),
         );
     }
 
@@ -73,7 +77,7 @@ final readonly class MonthlyPostGenerator
             return null;
         }
 
-        $list = $this->renderList($this->notes->publishedIn($month));
+        $list = $this->render('monthly-post', ['notes' => $this->notes->publishedIn($month)]);
         $content = '';
 
         foreach (parse_blocks($this->posts->contentOf($id)) as $block) {
@@ -86,14 +90,14 @@ final readonly class MonthlyPostGenerator
     }
 
     /**
-     * Without the whitespace around it: a line break at the end of the template would be
-     * kept as a block of its own on every regeneration and pile up.
+     * Renders a template without the whitespace around it: a line break at the end of the
+     * template would be kept as a block of its own on every regeneration and pile up.
      *
-     * @param list<ReleaseNote> $notes
+     * @param array<string, mixed> $data
      */
-    private function renderList(array $notes): string
+    private function render(string $template, array $data): string
     {
-        return trim($this->view->render('monthly-post', ['notes' => $notes]));
+        return trim($this->view->render($template, $data));
     }
 
     /**
