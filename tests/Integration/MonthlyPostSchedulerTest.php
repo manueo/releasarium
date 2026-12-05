@@ -22,6 +22,9 @@ final class MonthlyPostSchedulerTest extends WP_UnitTestCase
     {
         parent::set_up();
 
+        // The plugin scheduled the event already, when the test suite booted WordPress.
+        wp_clear_scheduled_hook('releasarium_publish_monthly_post');
+
         $this->scheduler = new MonthlyPostScheduler(new MonthlyPostGenerator(
             new ReleaseNoteRepository(),
             new MonthlyPostRepository(),

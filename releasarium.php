@@ -21,4 +21,4 @@ if (!class_exists(Plugin::class) && is_readable(__DIR__ . '/vendor/autoload.php'
     require __DIR__ . '/vendor/autoload.php';
 }
 
-(new Plugin())->register();
+(new Plugin(__FILE__))->register();
