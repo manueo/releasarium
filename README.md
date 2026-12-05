@@ -58,6 +58,12 @@ WordPress runs scheduled tasks when someone visits the site. On a quiet site the
    */15 * * * * cd /path/to/wordpress && wp cron event run --due-now > /dev/null
    ```
 
+## Languages
+
+Releasarium speaks English and German (`de_DE` and `de_AT`) and follows the language of the site: on a German site, the monthly post is called "Neu im November 2025".
+
+For another language, translate `languages/releasarium.pot`, for example with [Poedit](https://poedit.net/), and save the result as `wp-content/languages/plugins/releasarium-<locale>.mo`. WordPress prefers translations there to the plugin's own, and plugin updates leave them alone.
+
 ## For developers
 
 ### How it is built
@@ -71,6 +77,7 @@ src/Service/        MonthlyPostGenerator: publishes the monthly post, regenerate
                     MonthlyPostScheduler: the daily cron event
 src/View/View.php   Renders the templates into strings
 templates/          Block markup of the monthly post
+languages/          German translations, and the template for other languages
 ```
 
 Some decisions behind it:
