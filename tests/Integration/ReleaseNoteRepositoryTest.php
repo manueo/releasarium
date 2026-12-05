@@ -25,7 +25,7 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
 
     public function test_finds_a_published_note_of_the_month(): void
     {
-        $id = $this->createPost('2025-11-05 10:00:00');
+        $id = $this->createNote('2025-11-05 10:00:00');
         $notes = $this->notes->publishedIn($this->november);
 
         $this->assertEquals([new ReleaseNote($id, 'mano 0.2.0', 'Adds the api command.')], $notes);
@@ -36,7 +36,7 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
      */
     public function test_ignores_notes_of_another_month(string $date): void
     {
-        $this->createPost($date);
+        $this->createNote($date);
         $notes = $this->notes->publishedIn($this->november);
 
         $this->assertSame([], $notes);
@@ -47,7 +47,7 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
      */
     public function test_finds_notes_on_the_edges_of_the_month(string $date): void
     {
-        $id = $this->createPost($date);
+        $id = $this->createNote($date);
         $notes = $this->notes->publishedIn($this->november);
 
         $this->assertSame([$id], array_column($notes, 'id'));
@@ -55,9 +55,9 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
 
     public function test_return_oldest_note_first(): void
     {
-        $secondNote = $this->createPost('2025-11-05 10:00:00');
-        $firstNote = $this->createPost('2025-11-01 00:00:00');
-        $lastNote = $this->createPost('2025-11-30 23:59:59');
+        $secondNote = $this->createNote('2025-11-05 10:00:00');
+        $firstNote = $this->createNote('2025-11-01 00:00:00');
+        $lastNote = $this->createNote('2025-11-30 23:59:59');
 
         $notes = $this->notes->publishedIn($this->november);
 
@@ -68,7 +68,7 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
     {
         $count = 10;
         for ($i = 0; $i < $count; $i++) {
-            $this->createPost('2025-11-01 00:01:00');
+            $this->createNote('2025-11-01 00:01:00');
         }
 
         $notes = $this->notes->publishedIn($this->november);
@@ -78,22 +78,22 @@ final class ReleaseNoteRepositoryTest extends WP_UnitTestCase
     /**
      * @dataProvider notesThatAreNotPublished
      */
-    public function test_ignores_notes_that_are_not_published($status): void
+    public function test_ignores_notes_that_are_not_published(string $status): void
     {
-        $id = $this->createPost('2025-11-05 10:00:00');
+        $id = $this->createNote('2025-11-05 10:00:00');
 
-        $this->createPost('2025-11-05 10:00:00', $status);
+        $this->createNote('2025-11-05 10:00:00', $status);
 
         $notes = $this->notes->publishedIn($this->november);
 
         $this->assertSame([$id], array_column($notes, 'id'));
     }
 
-    private function createPost(string $date, string $post_status = 'publish'): int
+    private function createNote(string $date, string $status = 'publish'): int
     {
         return self::factory()->post->create([
             'post_type' => ReleaseNotePostType::NAME,
-            'post_status' => $post_status,
+            'post_status' => $status,
             'post_title' => 'mano 0.2.0',
             'post_content' => 'Adds the api command.',
             'post_date' => $date,
