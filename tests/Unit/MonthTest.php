@@ -33,6 +33,13 @@ final class MonthTest extends TestCase
         $this->assertSame(2025, $month->year());
     }
 
+    public function test_turns_back_into_the_string_it_was_created_from(): void
+    {
+        $month = Month::fromString('2025-03', new DateTimeZone('UTC'));
+
+        $this->assertSame('2025-03', $month->toString());
+    }
+
     /**
      * @dataProvider invalidMonths
      */

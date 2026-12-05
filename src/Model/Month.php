@@ -13,6 +13,8 @@ use InvalidArgumentException;
  */
 final readonly class Month
 {
+    private const string FORMAT = 'Y-m';
+
     private function __construct(public DateTimeImmutable $start)
     {
     }
@@ -22,9 +24,9 @@ final readonly class Month
      */
     public static function fromString(string $value, DateTimeZone $timezone): self
     {
-        $start = DateTimeImmutable::createFromFormat('!Y-m', $value, $timezone);
+        $start = DateTimeImmutable::createFromFormat('!' . self::FORMAT, $value, $timezone);
 
-        if ($start === false || $start->format('Y-m') !== $value) {
+        if ($start === false || $start->format(self::FORMAT) !== $value) {
             throw new InvalidArgumentException(sprintf('"%s" is not a month in the format YYYY-MM.', $value));
         }
 
@@ -35,6 +37,15 @@ final readonly class Month
     {
         return (int) $this->start->format('m');
     }
+
+    /**
+     * The month in the format YYYY-MM, the counterpart to fromString().
+     */
+    public function toString(): string
+    {
+        return $this->start->format(self::FORMAT);
+    }
+
     public function year(): int
     {
         return (int) $this->start->format('Y');
