@@ -1,0 +1,30 @@
+# German translation of Releasarium.
+# This file is distributed under the MIT.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Project-Id-Version: Releasarium\n"
+"X-Domain: releasarium\n"
+
+#. Description of the plugin
+msgid "Publishes release notes from your projects via API as monthly blog posts."
+msgstr "Veröffentlicht die Release Notes deiner Projekte als monatliche Blogbeiträge, geliefert per API."
+
+msgid "Release Notes"
+msgstr "Release Notes"
+
+msgid "Release Note"
+msgstr "Release Note"
+
+#. translators: Keep the placeholders: {month} becomes month and year, {count} the number of release notes.
+msgid "Here is everything that changed in {month}."
+msgstr "Hier ist alles, was sich im {month} geändert hat."
+
+#. translators: %s: month and year, e.g. "November 2025"
+#, php-format
+msgid "Releases %s"
+msgstr "Neu im %s"

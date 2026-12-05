@@ -15,6 +15,10 @@ if (!is_dir(WP_CONTENT_DIR . '/uploads')) {
     mkdir(WP_CONTENT_DIR . '/uploads', 0777, true);
 }
 
+// The plugin folder is the one this plugin lies in, as in a real install, so that
+// plugin_basename() and load_plugin_textdomain() find it.
+define('WP_PLUGIN_DIR', dirname(__DIR__, 2));
+
 define('DB_NAME', getenv('WP_TESTS_DB_NAME') ?: 'wordpress_test');
 define('DB_USER', getenv('WP_TESTS_DB_USER') ?: 'wordpress_test');
 define('DB_PASSWORD', getenv('WP_TESTS_DB_PASSWORD') ?: 'wordpress_test');

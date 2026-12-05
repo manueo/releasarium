@@ -10,6 +10,37 @@ use WP_UnitTestCase;
 
 final class PluginTest extends WP_UnitTestCase
 {
+    public function tear_down(): void
+    {
+        // A test may load the German translation, the other tests expect the English texts.
+        unload_textdomain('releasarium', true);
+
+        parent::tear_down();
+    }
+
+    /**
+     * @dataProvider germanLocales
+     */
+    public function test_speaks_german_on_a_german_site(string $locale): void
+    {
+        add_filter('pre_determine_locale', static fn (): string => $locale);
+
+        do_action('init');
+
+        $this->assertSame('Neu im %s', __('Releases %s', 'releasarium'));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function germanLocales(): array
+    {
+        return [
+            'Germany' => ['de_DE'],
+            'Austria' => ['de_AT'],
+        ];
+    }
+
     public function test_schedules_the_monthly_post_on_every_request(): void
     {
         wp_clear_scheduled_hook('releasarium_publish_monthly_post');

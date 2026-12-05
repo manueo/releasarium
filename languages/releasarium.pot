@@ -1,0 +1,49 @@
+# Copyright (C) 2026 manueo
+# This file is distributed under the MIT.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-05T23:05:17+00:00\n"
+"Project-Id-Version: Releasarium 0.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/releasarium\n"
+"X-Domain: releasarium\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: releasarium.php:3
+msgid "Releasarium"
+msgstr ""
+
+#. Description of the plugin
+#: releasarium.php:4
+msgid "Publishes release notes from your projects via API as monthly blog posts."
+msgstr ""
+
+#. Author of the plugin
+#: releasarium.php:8
+msgid "manueo"
+msgstr ""
+
+#: src/Model/ReleaseNotePostType.php:18
+msgid "Release Notes"
+msgstr ""
+
+#: src/Model/ReleaseNotePostType.php:19
+msgid "Release Note"
+msgstr ""
+
+#. translators: Keep the placeholders: {month} becomes month and year, {count} the number of release notes.
+#: src/Plugin.php:55
+msgid "Here is everything that changed in {month}."
+msgstr ""
+
+#. translators: %s: month and year, e.g. "November 2025"
+#: src/Service/MonthlyPostGenerator.php:58
+#, php-format
+msgid "Releases %s"
+msgstr ""

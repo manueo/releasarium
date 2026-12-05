@@ -8,6 +8,7 @@
  * Author:       manueo
  * License:      MIT
  * Text Domain:  releasarium
+ * Domain Path:  /languages
  */
 
 declare(strict_types=1);

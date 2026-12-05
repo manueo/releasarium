@@ -27,6 +27,12 @@ final readonly class Plugin
 
     public function register(): void
     {
+        // Only tells WordPress where the translations are. It loads them on first use.
+        add_action('init', fn () => load_plugin_textdomain(
+            'releasarium',
+            false,
+            dirname(plugin_basename($this->file)) . '/languages',
+        ));
         add_action('init', (new ReleaseNotePostType())->register(...));
         add_action('init', fn () => $this->scheduler()->schedule());
         add_action(
@@ -45,6 +51,7 @@ final readonly class Plugin
             new ReleaseNoteRepository(),
             new MonthlyPostRepository(),
             new View(dirname($this->file) . '/templates'),
+            /* translators: Keep the placeholders: {month} becomes month and year, {count} the number of release notes. */
             new IntroTemplate(__('Here is everything that changed in {month}.', 'releasarium')),
         ));
     }
