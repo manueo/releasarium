@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Manueo\Releasarium\Tests\Integration;
 
 use Manueo\Releasarium\Model\Month;
+use Manueo\Releasarium\Model\MonthlyPostRepository;
 use Manueo\Releasarium\Model\ReleaseNotePostType;
 use Manueo\Releasarium\Model\ReleaseNoteRepository;
 use Manueo\Releasarium\Service\MonthlyPostGenerator;
@@ -23,6 +24,7 @@ final class MonthlyPostGeneratorTest extends WP_UnitTestCase
 
         $this->generator = new MonthlyPostGenerator(
             new ReleaseNoteRepository(),
+            new MonthlyPostRepository(),
             new View(dirname(__DIR__, 2) . '/templates'),
         );
         $this->november = Month::fromString('2025-11', wp_timezone());
@@ -70,6 +72,56 @@ final class MonthlyPostGeneratorTest extends WP_UnitTestCase
             'meta_key' => '_releasarium_month',
             'meta_value' => '2025-11',
         ]));
+    }
+
+    public function test_regenerating_replaces_the_list_but_keeps_the_rest_of_the_post(): void
+    {
+        $this->createNote('2025-11-05 10:00:00', 'mano 0.2.0');
+        $id = $this->generator->publish($this->november);
+        // Someone writes an intro above the list.
+        $intro = '<!-- wp:paragraph --><p>Written by a human.</p><!-- /wp:paragraph -->';
+        wp_update_post(wp_slash(['ID' => $id, 'post_content' => $intro . get_post($id)->post_content]));
+        $this->createNote('2025-11-20 10:00:00', 'mano 0.3.0');
+
+        $this->generator->regenerate($this->november);
+
+        $content = get_post($id)->post_content;
+        $this->assertStringStartsWith($intro, $content);
+        $this->assertStringContainsString('mano 0.3.0', $content);
+        $this->assertSame(1, substr_count($content, '<!-- wp:group'));
+    }
+
+    public function test_regenerating_returns_null_when_the_month_has_no_post(): void
+    {
+        // The month has notes, but its post was never published.
+        $this->createNote('2025-11-05 10:00:00');
+
+        $id = $this->generator->regenerate($this->november);
+
+        $this->assertNull($id);
+    }
+
+    public function test_regenerating_without_new_notes_leaves_the_post_unchanged(): void
+    {
+        $this->createNote('2025-11-05 10:00:00');
+        $id = $this->generator->publish($this->november);
+        $published = get_post($id)->post_content;
+
+        $this->generator->regenerate($this->november);
+
+        $this->assertSame($published, get_post($id)->post_content);
+    }
+
+    public function test_regenerating_throws_when_wordpress_cannot_save_the_post(): void
+    {
+        $this->createNote('2025-11-05 10:00:00');
+        $this->generator->publish($this->november);
+        // Added after publishing, or the post itself could not be saved either.
+        add_filter('wp_insert_post_empty_content', '__return_true');
+
+        $this->expectException(RuntimeException::class);
+
+        $this->generator->regenerate($this->november);
     }
 
     public function test_puts_the_notes_of_the_month_into_the_post(): void
